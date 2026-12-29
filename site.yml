@@ -3,13 +3,13 @@ site_url: https://jinx0106.github.io/academic
 lang: en
 name: Collin Xu
 initials: CX
-role: Economics graduate student
+role: Master student in economics at Duke University
 bio: "I study economics, with an interest in how people decide, learn, and interpret information."
-email: ""
+email: kejie.xu@duke.edu
 cv: files/cv.pdf
 # 留空时显示 About Me 照片占位框；以后改为 files/portrait.jpg 等真实图片路径。
 portrait:
-  file: files/portrait.jpg
+  file: ""
   alt: "Portrait of Collin Xu"
 home_links:
   - {label: About me, url: /about/}
