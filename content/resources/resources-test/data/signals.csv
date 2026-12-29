@@ -1,0 +1,9 @@
+observation_id,state,signal
+1,H,positive
+2,H,positive
+3,H,positive
+4,H,negative
+5,L,positive
+6,L,negative
+7,L,negative
+8,L,negative
