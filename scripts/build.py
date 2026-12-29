@@ -283,13 +283,23 @@ class Builder:
         kind = next((k for k in attrs[1] if k in ("tikz", "pgfplots", "latex-figure")), None)
         if not kind:
             return None
-        if kind != "latex-figure" and "\\begin{tikzpicture}" not in source:
-            source = "\\begin{tikzpicture}\n" + source + "\n\\end{tikzpicture}"
+        # TikZJax uses a document environment; short figure snippets omit it.
+        # Ignore TeX comments when detecting wrappers, but compile the source intact.
+        active_source = re.sub(r"(?m)(?<!\\)(?:\\\\)*%[^\n]*", "", source)
+        require(not re.search(r"\\documentclass\b", active_source),
+                f"{owner.id}: omit \\documentclass from figure blocks; the site supplies it")
+        document_markers = re.findall(r"\\(begin|end)\s*\{\s*document\s*\}", active_source)
+        require(not document_markers or document_markers == ["begin", "end"],
+                f"{owner.id}: use exactly one matching \\begin{{document}} / \\end{{document}} pair, or omit both")
+        if not document_markers:
+            if kind != "latex-figure" and not re.search(r"\\begin\s*\{\s*tikzpicture\s*\}", active_source):
+                source = "\\begin{tikzpicture}\n" + source + "\n\\end{tikzpicture}"
+            source = "\\begin{document}\n" + source + "\n\\end{document}"
         tex = (r"\documentclass[border=6pt]{standalone}" + "\n"
                r"\usepackage{amsmath,amssymb,fontspec,tikz,pgfplots}" + "\n"
                r"\IfFontExistsTF{Noto Serif CJK SC}{\setmainfont{Noto Serif CJK SC}}{}" + "\n"
                r"\usetikzlibrary{arrows.meta,calc,positioning,patterns}" + "\n"
-               r"\pgfplotsset{compat=1.18}" + "\n\\begin{document}\n" + source + "\n\\end{document}\n")
+               r"\pgfplotsset{compat=1.18}" + "\n" + source + "\n")
         code = hashlib.sha256(tex.encode()).hexdigest()[:24]
         route = f"figures/{code}"
         cache = self.root / ".cache/figures"

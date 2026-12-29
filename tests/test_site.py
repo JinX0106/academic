@@ -302,6 +302,42 @@ class SiteTests(unittest.TestCase):
         self.build()
         self.assertTrue(list((self.root / "output/figures").glob("*.svg")))
 
+    @unittest.skipUnless(os.environ.get("TEST_TIKZ") == "1", "Run TEST_TIKZ=1 for the full TeX integration check")
+    def test_tikzjax_document_preamble_and_short_forms_compile(self):
+        picture = (r"\begin{tikzpicture}" + "\n"
+                   r"\draw[->] (0,0) -- (3,0) node[right] {$x$};" + "\n"
+                   r"\draw[->] (0,0) -- (0,2) node[above] {$y$};" + "\n"
+                   r"\draw[thick] (0,0) -- (2.5,1.5);" + "\n"
+                   r"\end{tikzpicture}")
+        cases = {
+            "picture-only": picture,
+            "tikzjax-document": "\\begin{document}\n" + picture + "\n\\end{document}",
+            "tikzjax-preamble": (r"\usepackage{amsmath}" + "\n"
+                r"\usetikzlibrary{decorations.pathmorphing}" + "\n"
+                r"\newcommand{\testlabel}{x}" + "\n\\begin{document}\n\\begin{tikzpicture}\n"
+                r"\draw[decorate,decoration={snake}] (0,0) -- (2,0) node[right] {$\testlabel$};"
+                + "\n\\end{tikzpicture}\n\\end{document}"),
+            "commented-markers": "% \\begin{document}\n% \\end{document}\n\\draw (0,0) -- (2,1);",
+        }
+        for key, source in cases.items():
+            note(self.root, key, body="$$\\mathbb{E}[u(X)] = \\sum_{i=1}^{n} p_i u(x_i).$$\n\n```tikz\n"
+                 + source + "\n```\n")
+        self.build()
+        self.assertTrue(list((self.root / "output/figures").glob("*.svg")))
+        for key in cases:
+            page = (self.root / f"output/entries/{key}/index.html").read_text()
+            self.assertIn("<math", page)
+            self.assertIn('class="texfigure"', page)
+
+    def test_invalid_tikz_document_wrappers_report_the_article(self):
+        for source in ("\\begin{document}\n\\draw (0,0) -- (1,1);",
+                       "\\end{document}",
+                       "\\begin{document}\\begin{document}\\end{document}\\end{document}"):
+            with self.subTest(source=source):
+                note(self.root, body="```tikz\n" + source + "\n```\n")
+                with self.assertRaisesRegex(SiteError, r"a: use exactly one matching.*document"):
+                    self.build()
+
 
 class PublishingSafetyTests(unittest.TestCase):
     def setUp(self):
