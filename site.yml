@@ -9,7 +9,7 @@ email: ""
 cv: files/cv.pdf
 # 留空时显示 About Me 照片占位框；以后改为 files/portrait.jpg 等真实图片路径。
 portrait:
-  file: "files/portrait.jpg"
+  file: files/portrait.jpg
   alt: "Portrait of Collin Xu"
 home_links:
   - {label: About me, url: /about/}
