@@ -1,0 +1,58 @@
+name: Build and deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install content tools
+        run: |
+          python -m pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y pandoc texlive-xetex texlive-pictures texlive-latex-extra poppler-utils fonts-noto-cjk
+      - name: Reuse compiled figures
+        uses: actions/cache@v4
+        with:
+          path: .cache/figures
+          key: tikz-v1-${{ runner.os }}-${{ hashFiles('scripts/build.py', 'content/**/*.md') }}
+          restore-keys: |
+            tikz-v1-${{ runner.os }}-
+      - name: Test metadata, links and publishing safety
+        run: TEST_TIKZ=1 python -m unittest discover -s tests -v
+      - name: Build production site and check links
+        run: python scripts/build.py
+      - name: Configure Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+      - name: Upload production site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

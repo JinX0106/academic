@@ -1,0 +1,21 @@
+works:
+  - id: demo-undergraduate-thesis
+    title: "Demonstration thesis — replace with your own work"
+    authors: [Collin Xu]
+    type: thesis
+    pdf: files/demo-thesis.pdf
+    view: pdf
+    backlinks: page
+    thesis_level: undergraduate
+    date: 2026-12-28
+    lang: en
+    tags: [decision-theory, incomplete-preferences]
+    example: true
+    abstract: |
+      This is a clearly labeled demonstration record, not an actual thesis.
+      A research entry can contain an abstract and mathematical notation, such as $u(x)\geq u(y)$.
+    author_notes:
+      - date: 2026-12-28
+        text: |
+          This demonstration shows how dated reflections can be preserved alongside a work.
+          Replace it with your own assessment of the question, method, limitations, and subsequent development.

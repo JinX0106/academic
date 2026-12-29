@@ -1,0 +1,10 @@
+public/
+preview/
+.demo/
+.cache/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.publisher/
+*.log

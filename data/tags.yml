@@ -1,0 +1,32 @@
+# 新标签可直接用于文章；在这里补充显示名、分组或研究兴趣简介。
+tags:
+  decision-theory:
+    label: Decision Theory
+    group: Decision & Information
+    interest: true
+    description: "How do people evaluate alternatives, make choices, and respond to uncertainty?"
+    aliases: [decision]
+  information-economics:
+    label: Information Economics
+    group: Decision & Information
+    interest: true
+    description: "How do information, signals, and beliefs shape individual behavior and economic outcomes?"
+    aliases: [information-econ]
+  economics-of-crime:
+    label: Economics of Crime
+    group: Crime & Institutions
+    interest: true
+    description: "How do incentives, institutions, and enforcement affect crime and responses to it?"
+  incomplete-preferences:
+    label: Incomplete Preferences
+    group: Decision & Information
+  bayesian-updating:
+    label: Bayesian Updating
+    group: Decision & Information
+  signalling:
+    label: Signalling
+    group: Decision & Information
+    aliases: [signaling]
+  sample-material:
+    label: Demonstration
+    group: Examples

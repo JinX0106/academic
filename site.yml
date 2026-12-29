@@ -1,0 +1,55 @@
+# 项目站点使用 /academic/；不修改现有个人博客仓库。
+site_url: https://jinx0106.github.io/academic
+lang: en
+name: Collin Xu
+initials: CX
+role: Economics graduate student
+bio: "I study economics, with an interest in how people decide, learn, and interpret information."
+email: ""
+cv: files/cv.pdf
+# 留空时显示 About Me 照片占位框；以后改为 files/portrait.jpg 等真实图片路径。
+portrait:
+  file: ""
+  alt: "Portrait of Collin Xu"
+home_links:
+  - {label: About me, url: /about/}
+  - {label: Research, url: /research/}
+navigation:
+  - {label: About Me, url: /about/}
+  - {label: Research, url: /research/}
+  - {label: Writings, url: /writings/}
+  - {label: Resources, url: /resources/}
+  - {label: Tags, url: /tags/}
+  - {label: CV, file: files/cv.pdf}
+# 新栏目：增加一项，创建对应目录，并可在 navigation 增加链接。
+collections:
+  writings: {title: Writings, directory: content/writings, description: "Ideas, notes, and essays."}
+  resources: {title: Resources, directory: content/resources, description: "Materials for reading, learning, and reuse."}
+# 键是 YAML 中填写的 type，值是网页显示名；顺序也是列表顺序。
+types:
+  idea: Ideas
+  note: Notes
+  essay: Essays
+  journal-article: Journal articles
+  working-paper: Working papers
+  report: Reports
+  news-article: News articles
+  thesis: Theses & dissertations
+  lecture: Lectures
+  seminar: Seminars
+  slides: Slides
+  transcript: Transcripts
+  lecture-notes: Lecture notes
+  dataset: Datasets
+  code: Code
+  other: Other materials
+file_roles:
+  slides: Slides
+  transcript: Transcript
+  lecture-notes: Lecture notes
+  note: Notes
+  dataset: Data
+  code: Source code
+  paper: Paper
+  other: Other files
+research_order: [journal-article, working-paper, report, news-article, thesis, other]

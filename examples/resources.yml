@@ -1,0 +1,10 @@
+resources:
+  - id: demo-simple-pdf
+    title: "Demonstration: a standalone PDF"
+    summary: "A short file with a title and summary; its title opens the PDF directly."
+    type: lecture-notes
+    tags: [information-economics]
+    pdf: files/demo-handout.pdf
+    view: file
+    files_expanded: false
+    example: true

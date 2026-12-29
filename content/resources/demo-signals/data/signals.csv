@@ -1,0 +1,4 @@
+observation,signal,state
+1,0.2,low
+2,0.8,high
+3,0.5,high
