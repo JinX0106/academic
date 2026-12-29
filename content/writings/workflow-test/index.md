@@ -30,3 +30,7 @@ $$
   \end{tikzpicture}
 \end{document}
 ```
+
+## 取回与更新测试
+
+这段文字是在从 GitHub 取回文章后补充的。
