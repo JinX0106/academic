@@ -26,6 +26,7 @@ def fixture(root):
         (root / directory).mkdir(parents=True, exist_ok=True)
     for name in ["site.yml", "data/tags.yml", "content/pages/about.md"]:
         shutil.copyfile(SOURCE / name, root / name)
+    shutil.copyfile(SOURCE / "files/portrait.jpg", root / "files/portrait.jpg")
     shutil.copytree(SOURCE / "theme", root / "theme")
     shutil.copytree(SOURCE / "images", root / "images")
     (root / "data/works.yml").write_text("works: []\n")
@@ -55,6 +56,12 @@ class SiteTests(unittest.TestCase):
         builder = Builder(Catalog(self.root, **kwargs), self.root / "output")
         builder.build()
         return builder
+
+    def test_portrait_file_is_published_from_site_config(self):
+        builder = Builder(Catalog(self.root), self.root / "output")
+        about = builder.about_portrait()
+        self.assertIn('src="/academic/files/portrait.jpg"', about)
+        self.assertEqual(builder.asset_sources["files/portrait.jpg"], self.root / "files/portrait.jpg")
 
     def test_work_list_tags_and_dated_notes_without_markdown(self):
         works = [dict(id="thesis", title="Actual record fixture", type="thesis",
