@@ -1,3 +1,10 @@
 # 简单资料可以直接列在这里，无需单独 Markdown 或介绍页。
 # pdf 指向先上传到 files/ 的文件；view: file 直接打开，view: pdf 使用站内阅读页。
-resources: []
+resources:
+  - id: uw-research-symposium-2025
+    title: "UW Research Symposium Slides 2025"
+    summary: "A brief introduction of the undergraduate thesis"
+    type: lecture-slides
+    tags: [Economics-of-Crime, Comparative Statics]
+    pdf: "files/resource/talks/An Economic Model of Crime Reduction.pdf"
+    view: file
