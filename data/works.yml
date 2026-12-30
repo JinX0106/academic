@@ -1,3 +1,20 @@
 # 在 works 下逐条添加成果；每条记录不需要 Markdown 文件。
 # 可复制 examples/works.yml 中的模板，替换内容后移除 example: true。
-works: []
+works:
+  - id: undergraduate-thesis
+      title: "After-School Programs and Juvenile Delinquency: An Economic Model of Crime Reduction"
+      authors: [Kejie Xu]
+      type: thesis
+      thesis_level: undergraduate
+      date: 2025
+      lang: en
+      tags: [Economics of Crime, Comparative Statics]
+      pdf: "files/research/Thesis/Undergraduate Thesis.pdf"
+      view: pdf
+      backlinks: page
+      abstract: |
+        Since 2005, the United States has experienced a significant and sustained decline in juvenile delinquency, often attributed to increased arrest and incarceration rates. However, scholars have soughtalternative, non-punitive approaches to further reduce delinquency. One such approach is after-school programs, which have been tested for effectiveness. This article develops a theoretical framework using a utility-maximizing decision model that incorporates uncertainty and time allocation to analyze victims’ and offenders’ opportunities and payoffs within the market equilibrium. The model suggests that extended school hours and improved after-school programs reduce juvenile delinquency by limiting opportunities for criminal behavior, which further decreases the number of potential victims and lowers the real crime rate. In addition, the model suggests that aligning school hours with societal working hours strengthens the effectiveness of delinquency prevention policies. The findings also offer valuable perspectives for countries with weak law enforcement, where juvenile delinquency disrupts education and lowers its returns.
+      author_notes:
+        - date: 2026-12-29
+          text: |
+            I took on this independent research project as an undergraduate to understand Gary S. Becker’s Crime and Punishment: An Economic Approach and to practice microeconomic modeling. I made a modest extension to an existing model by adding a single variable and then worked out the comparative statics. Looking back, I learned the most from rederiving the mathematical results in the papers I drew on.
