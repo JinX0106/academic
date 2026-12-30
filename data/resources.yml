@@ -4,7 +4,7 @@ resources:
   - id: uw-research-symposium-2025
     title: "UW Research Symposium Slides 2025"
     summary: "A brief introduction of the undergraduate thesis"
-    type: lecture-slides
+    type: slides
     tags: [Economics-of-Crime, Comparative Statics]
     pdf: "files/resource/talks/An Economic Model of Crime Reduction.pdf"
     view: file
