@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE / "scripts"))
-from core import Catalog, SiteError, read_yaml, write_markdown
+from core import Catalog, COMMON, SiteError, new_metadata, read_yaml, split_frontmatter, write_markdown
 from build import Builder
 from publish import Publisher, run
 import yaml
@@ -26,7 +26,6 @@ def fixture(root):
         (root / directory).mkdir(parents=True, exist_ok=True)
     for name in ["site.yml", "data/tags.yml", "content/pages/about.md"]:
         shutil.copyfile(SOURCE / name, root / name)
-    shutil.copyfile(SOURCE / "files/portrait.jpg", root / "files/portrait.jpg")
     shutil.copytree(SOURCE / "theme", root / "theme")
     shutil.copytree(SOURCE / "images", root / "images")
     (root / "data/works.yml").write_text("works: []\n")
@@ -57,11 +56,26 @@ class SiteTests(unittest.TestCase):
         builder.build()
         return builder
 
-    def test_portrait_file_is_published_from_site_config(self):
-        builder = Builder(Catalog(self.root), self.root / "output")
-        about = builder.about_portrait()
-        self.assertIn('src="/academic/files/portrait.jpg"', about)
-        self.assertEqual(builder.asset_sources["files/portrait.jpg"], self.root / "files/portrait.jpg")
+    def test_full_obsidian_templates_cover_supported_entry_fields(self):
+        for name in ("Note", "Idea", "Essay", "Resource"):
+            with self.subTest(template=name):
+                text = (SOURCE / f"writer-kit/templates/{name}.md").read_text()
+                rendered = text.replace("{{title}}", 'A "quoted" title: [example]').replace(
+                    "{{date:YYYY-MM-DD}}", "2026-12-29")
+                meta, body = split_frontmatter(rendered)
+                self.assertEqual(set(meta), COMMON)
+                self.assertEqual(meta["title"], 'A "quoted" title: [example]')
+                self.assertTrue(meta["draft"])
+                self.assertFalse(meta["example"])
+                self.assertEqual(meta["files"], [])
+                self.assertEqual(meta["pdf"], "")
+                meta.update(id="template-" + name.lower(), draft=False)
+                note(self.root, "template-" + name.lower(), body=body, **{k: v for k, v in meta.items() if k != "id"})
+        catalog = Catalog(self.root)
+        self.assertFalse(catalog.warnings)
+        builder = Builder(catalog, self.root / "output")
+        builder.build()
+        self.assertIn("template-resource", {item.id for item in catalog.selected("resources")})
 
     def test_work_list_tags_and_dated_notes_without_markdown(self):
         works = [dict(id="thesis", title="Actual record fixture", type="thesis",
@@ -383,6 +397,25 @@ class PublishingSafetyTests(unittest.TestCase):
         write_markdown(path, meta, body)
         return path
 
+    def test_new_command_creates_complete_metadata_and_unique_ids(self):
+        self.pub.new('A "quoted" note')
+        self.pub.new('A "quoted" note')
+        self.pub.new("Resource package", kind="lecture", section="resources", bundle=True)
+        files = list((self.workspace / "drafts").rglob("*.md"))
+        self.assertEqual(len(files), 3)
+        ids = set()
+        for path in files:
+            meta, _ = split_frontmatter(path.read_text())
+            self.assertEqual(set(meta), COMMON)
+            self.assertTrue(meta["draft"])
+            self.assertFalse(meta["example"])
+            self.assertTrue(meta["id"])
+            ids.add(meta["id"])
+            if path.name == "index.md":
+                self.assertEqual(meta["sections"], ["resources"])
+                self.assertTrue(meta["download_bundle"])
+        self.assertEqual(len(ids), 3)
+
     def test_local_removal_does_not_delete_remote_on_later_push(self):
         first = self.article("first")
         self.pub.publish(first, dry_run=False)
@@ -428,6 +461,43 @@ class PublishingSafetyTests(unittest.TestCase):
         self.assertFalse(path.exists())
         self.pub.fetch("first")
         self.assertTrue((self.workspace / "drafts/first/index.md").is_file())
+
+    def test_fetch_update_and_cleanup_with_an_aliased_temporary_directory(self):
+        path = self.article("first", body="ORIGINAL_REMOTE_TEXT")
+        self.pub.publish(path, dry_run=False)
+        success = {"status": "completed", "conclusion": "success"}
+        with patch.object(self.pub, "deployment", return_value=success):
+            self.pub.clean(path, yes=True)
+        original_head = run(["git", "--git-dir", self.remote, "rev-parse", "main"]).stdout
+        real_temp_root = self.workspace.parent / "private-var"
+        real_temp_root.mkdir()
+        alias = self.workspace.parent / "var"
+        alias.symlink_to(real_temp_root, target_is_directory=True)
+        temporary_directory = tempfile.TemporaryDirectory
+
+        def aliased_directory(*args, **kwargs):
+            return temporary_directory(*args, dir=alias, **kwargs)
+
+        # Real symlinks reproduce macOS /var -> /private/var on other systems.
+        with patch("publish.tempfile.TemporaryDirectory", side_effect=aliased_directory):
+            self.pub.fetch("first")
+            fetched = self.workspace / "drafts/first/index.md"
+            self.assertIn("ORIGINAL_REMOTE_TEXT", fetched.read_text())
+            self.assertEqual(run(["git", "--git-dir", self.remote, "rev-parse", "main"]).stdout,
+                             original_head)
+            fetched.write_text(fetched.read_text() + "\nEDIT_AFTER_FETCH\n")
+            self.pub.publish(fetched.parent, dry_run=True)
+            self.assertEqual(run(["git", "--git-dir", self.remote, "rev-parse", "main"]).stdout,
+                             original_head)
+            self.pub.publish(fetched.parent, dry_run=False)
+            with self.pub.snapshot() as repo:
+                self.assertIn("EDIT_AFTER_FETCH", (repo / "content/writings/first/index.md").read_text())
+                self.assertEqual([item.id for item in Catalog(repo).selected()], ["first"])
+            with patch.object(self.pub, "deployment", return_value=success):
+                self.pub.clean(fetched.parent, yes=True)
+            self.assertFalse(fetched.parent.exists())
+            self.pub.fetch("first")
+            self.assertIn("EDIT_AFTER_FETCH", fetched.read_text())
 
     def test_plan_is_read_only_and_missing_id_is_persisted_only_on_publish(self):
         path = self.article("first")

@@ -1,5 +1,9 @@
 # 日常操作
 
+完整手册见 ACADEMIC_SITE_MANUAL.md：含六类上传/取回、全部字段、筛选器来源与自定义扩展。
+新版本的 new 命令和 Obsidian 模板会列出全部 27 个通用字段。
+在内置 Default template for new notes 选择 templates/Note.md 可自动插入；补充 Markdown 附件不使用文章元数据。
+
 以下命令在 AcademicWriting 根目录执行，先启用安装了 PyYAML 的 Python 环境。
 稿件或目录名包含空格时使用引号。id 和本地路径是不同概念：
 fetch 使用 id，publish/plan/clean 使用本地路径。
@@ -149,6 +153,7 @@ python .tools/publish.py publish attachments/cv.pdf --target files/cv.pdf
 | TikZ 失败 | 按日志补齐语法或所需宏包，避免依赖 shell escape |
 | Obsidian 不显示远端旧文补全 | 旧原稿不在本地；按需 fetch，网站仍使用完整远端索引 |
 | clean 拒绝 | 先 status，再检查本地新改动和远端版本；不要删除收据绕过校验 |
+| fetch 报 /private/var 与 /var 的 is not in the subpath | 更新写作区 .tools/publish.py，再重试；保留 .publisher 和 publish.yml |
 | 网站没有演示论文 | 这是预期行为，示例只供 --demo 预览，不作为真实作品发布 |
 
 构建器更新需要在完整工程 Git 克隆中先 git pull，再修改、测试、提交；内容日常维护继续用写作区。

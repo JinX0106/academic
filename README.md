@@ -8,6 +8,7 @@
 
 | 文档 | 内容 |
 | --- | --- |
+| docs/ACADEMIC_SITE_MANUAL.md | 完整中文使用与维护手册；27 个通用字段、筛选器、六种上传/取回、自动模板 |
 | docs/SETUP.md | 从账户和仓库，到 Obsidian、第一篇文章和自动部署的逐步配置 |
 | docs/YAML_FIELDS.md | 每一个字段会怎样改变网页；完整示例与默认值 |
 | docs/STRUCTURE.md | 目录结构、内容索引、固定链接与双向链接 |
@@ -19,6 +20,7 @@
 ## 已实现
 
 - Home、About Me、Research、Writings、Resources、Tags，可配置导航和新增集合。
+- Obsidian 完整字段模板；内置默认模板可自动插入。new 命令也生成全部 27 个通用字段。
 - About Me 带个人照片预留位置，可通过 site.yml 的 portrait 配置换上真实图片。
 - Research 从集中 works.yml 生成成果清单，无需每篇建 Markdown。
 - Abstract、带日期的 Author’s note 可展开，支持数学和段落；可选 DOI、期刊和 PDF。
@@ -59,7 +61,7 @@ public/、preview/、.cache/ 是生成目录，不提交到 GitHub。
 
 ## 本地构建，可选
 
-要求 Python 3.10+、Pandoc 3.1+。含 TikZ 时还需 XeLaTeX、standalone、TikZ、
+要求 Python 3.10+、Pandoc 3.1.7+（Actions 固定使用已测试的 3.1.11.1）。含 TikZ 时还需 XeLaTeX、standalone、TikZ、
 PGFPlots、pdftocairo。日常发布工具不需要这些构建依赖。
 
 ~~~bash

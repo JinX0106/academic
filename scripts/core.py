@@ -46,6 +46,19 @@ WORK = COMMON | {"abstract", "author_note", "author_notes", "journal", "venue",
 PAGE = COMMON | {"slug", "menu", "order", "layout", "source_collection"}
 
 
+def new_metadata(title, key="", kind="note", section="writings", date="", bundle=False):
+    """Complete, safe-to-edit metadata for a Markdown entry (not a registry row)."""
+    return {
+        "id": key, "title": title, "summary": "", "type": kind,
+        "sections": [section], "tags": [], "date": date, "updated": "",
+        "lang": "zh", "translation_key": "", "draft": True, "example": False,
+        "view": "article", "backlinks": "page", "files_expanded": False,
+        "download_bundle": bool(bundle), "pdf": "", "files": [],
+        "series": "", "course": "", "event": "", "authors": [],
+        "source": "", "license": "", "aliases": [], "bibliography": [], "exclude": [],
+    }
+
+
 def load_yaml(text, label="YAML"):
     try:
         return yaml.load(text, Loader=UniqueLoader) or {}

@@ -1,5 +1,15 @@
 # 这是你的临时写作区
 
+## 新笔记自动填写完整字段
+
+在 Obsidian 开启内置 Templates，将模板目录设为 templates。
+Settings → Files and links → Default template for new notes 选择 templates/Note.md。
+此后新空白笔记会带上 27 个通用字段与中文注释。
+想法和 essay 通常只需修改 type；资源包可选 Resource 模板或使用 new --bundle。
+Supplement 模板面向补充文字稿，不含独立文章元数据。
+如果给 transcript.md 这类附件误加了完整默认 YAML，请删除这块元数据后再随包发布。
+完整操作、字段表与筛选器说明见 reference/ACADEMIC_SITE_MANUAL.md，或工程 docs 中的同名手册。
+
 把这个目录作为 Obsidian vault 打开。完整网站长期保存在 GitHub，不要求留在这里。
 
 先用纯文本编辑器填写 publish.yml 中的 author_email。

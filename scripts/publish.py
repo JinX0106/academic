@@ -18,7 +18,7 @@ import time
 import uuid
 from pathlib import Path
 
-from core import (Catalog, SiteError, boolean, digest, external_url, identifier, load_yaml,
+from core import (Catalog, SiteError, boolean, digest, external_url, identifier, load_yaml, new_metadata,
                   package_files, read_yaml, require, safe_relative, split_frontmatter,
                   string_list, within, write_markdown)
 
@@ -67,7 +67,9 @@ class Publisher:
         self.validate_repo()
         remote = self.repo if self.config.get("test_local_remote") else "https://github.com/" + self.repo + ".git"
         with tempfile.TemporaryDirectory(prefix="academic-publish-") as temp:
-            repo = Path(temp) / "repository"
+            # Catalog resolves its root; use the same canonical path for temp
+            # aliases such as macOS /var -> /private/var before comparing paths.
+            repo = (Path(temp) / "repository").resolve()
             run(["git", "clone", "--quiet", "--depth", "1", "--single-branch", "--branch", self.branch, remote, repo])
             yield repo
 
@@ -354,10 +356,7 @@ class Publisher:
         key = (stem or kind) + "-" + uuid.uuid4().hex[:8]
         source = self.workspace / "drafts" / key / "index.md" if bundle else self.workspace / "drafts" / (key + ".md")
         source.parent.mkdir(parents=True, exist_ok=True)
-        meta = dict(id=key, title=title, type=kind, sections=[section], tags=[],
-                    date=dt.date.today().isoformat(), lang="zh", draft=True)
-        if bundle:
-            meta.update(files=[], download_bundle=True)
+        meta = new_metadata(title, key, kind, section, dt.date.today().isoformat(), bundle)
         write_markdown(source, meta, "从这里开始写作。\n")
         print(source)
 
