@@ -8,7 +8,7 @@ tags: [information-economics, bayesian-updating]
 series: "网站发布流程测试"
 date: "2026-12-29"
 lang: zh
-draft: false
+draft: true
 download_bundle: true
 files_expanded: false
 license: "本包原创示例可自由用于测试和复用。"
