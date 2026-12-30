@@ -56,6 +56,10 @@ class SiteTests(unittest.TestCase):
         builder.build()
         return builder
 
+    def test_checked_in_works_registry_is_valid_yaml(self):
+        works = read_yaml(SOURCE / "data/works.yml")["works"]
+        self.assertEqual(works[0]["id"], "undergraduate-thesis")
+
     def test_work_list_tags_and_dated_notes_without_markdown(self):
         works = [dict(id="thesis", title="Actual record fixture", type="thesis",
                       tags=["decision-theory"], date="2025", abstract="An **abstract** with $x$.",
