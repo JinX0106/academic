@@ -26,6 +26,7 @@ def fixture(root):
         (root / directory).mkdir(parents=True, exist_ok=True)
     for name in ["site.yml", "data/tags.yml", "content/pages/about.md"]:
         shutil.copyfile(SOURCE / name, root / name)
+    shutil.copyfile(SOURCE / "files/portrait.jpg", root / "files/portrait.jpg")
     shutil.copytree(SOURCE / "theme", root / "theme")
     shutil.copytree(SOURCE / "images", root / "images")
     (root / "data/works.yml").write_text("works: []\n")
