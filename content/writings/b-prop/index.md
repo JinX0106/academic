@@ -93,3 +93,9 @@ Thus $\boldsymbol{\bar{x}}\in B$. Every convergence sequence in $B$ has its limi
 
 Since $B$ is a closed and bounded subset of $\mathbb{R}^{N}$, the Heine–Borel theorem implies that $B$ is compact.$\blacksquare$
 
+$$
+\bar{x} \qquad \overline{x}
+$$
+
+$\overline{\boldsymbol{x}} = t\boldsymbol{a} + (1-t)\boldsymbol{b}$
+
