@@ -1,0 +1,59 @@
+/* The outline uses the same article width; the sidebar needs additional room. */
+.article-toc{
+  margin-top:24px;
+  padding:12px 16px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  font:14px/1.5 var(--sans);
+  color:var(--muted);
+  min-width:0;
+}
+.article-toc summary{font:inherit;color:var(--ink);width:auto}
+.article-toc nav{display:block;margin:12px 0 0}
+.article-toc ol{list-style:none;padding:0;margin:0}
+.article-toc ol ol{margin:2px 0 4px;padding-left:13px;border-left:1px solid var(--line)}
+.article-toc li{margin:2px 0}
+.article-toc nav a{
+  display:block;
+  padding:5px 0;
+  font:inherit;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+  text-decoration:none;
+}
+.article-toc nav a:hover,.article-toc nav a[aria-current]{color:var(--rust)}
+.article-toc nav a[aria-current]{font-weight:600}
+.article-toc nav a[aria-current]:after{content:none}
+.article-toc nav a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.article-layout .prose :is(h2,h3){scroll-margin-top:96px}
+
+@media screen and (min-width:1200px){
+  /* JS moves the static outline alongside the article. Without JS it remains
+     a working, collapsible block above the prose. */
+  .article-layout.toc-sidebar{
+    display:grid;
+    grid-template-columns:minmax(0,var(--reading-width,780px)) 200px;
+    gap:32px;
+    max-width:calc(var(--reading-width,780px) + 232px);
+    margin:40px auto 0;
+    align-items:start;
+  }
+  .article-layout.toc-sidebar>.paper{width:100%;max-width:none;min-width:0;margin:0}
+  .toc-sidebar>.article-toc{
+    position:sticky;
+    top:24px;
+    max-height:calc(100vh - 48px);
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    margin:0;
+    padding:9px 0 9px 18px;
+    border:0;
+    border-left:1px solid var(--line);
+    border-radius:0;
+    scrollbar-width:thin;
+  }
+}
+@media print{
+  .article-toc{display:none}
+  .article-layout.toc-sidebar{display:block;max-width:none;margin:0}
+}

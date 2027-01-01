@@ -19,6 +19,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
+from article_toc import add_article_toc
 from core import (Catalog, Item, SiteError, boolean, date_text, excluded, external_url,
                   package_files, require, safe_relative, split_frontmatter, within)
 
@@ -365,7 +366,7 @@ class Builder:
     def render_doc(self, doc, owner, origin=None):
         doc = self.transform(copy.deepcopy(doc), owner, origin)
         bibliography = owner.meta.get("bibliography")
-        args = ["pandoc", "-f", "json", "-t", "html5", "--mathml", "--wrap=none"]
+        args = ["pandoc", "-f", "json", "-t", "html5", "--mathjax", "--wrap=none"]
         if bibliography:
             values = [bibliography] if isinstance(bibliography, str) else bibliography
             doc.setdefault("meta", {})["bibliography"] = {"t": "MetaList", "c": [
@@ -648,6 +649,7 @@ class Builder:
 
     def page(self, title, body, active="", lang=None, description=""):
         cfg = self.c.config
+        body = add_article_toc(body, lang=lang or cfg.get("lang", "en"))
         nav = []
         configured_urls = set()
         for entry in cfg.get("navigation", []):
@@ -677,6 +679,12 @@ class Builder:
             f'<link rel="icon" href="{self.url("theme/mark.svg")}">'
             f'<link rel="stylesheet" href="{self.url("theme/style.css")}">'
             f'<link rel="stylesheet" href="{self.url("theme/academic.css")}">'
+            f'<link rel="stylesheet" href="{self.url("theme/article-toc.css")}">'
+            f'<script src="{self.url("theme/article-toc.js")}" defer></script>'
+            f'<link rel="stylesheet" href="{self.url("theme/mathjax-svg.css")}">'
+            f'<script src="{self.url("theme/mathjax-svg.js")}" defer></script>'
+            f'<link rel="stylesheet" href="{self.url("theme/reading-layout.css")}">'
+            f'<script src="{self.url("theme/reading-layout.js")}" defer></script>'
             f'<script src="{self.url("theme/academic.js")}" defer></script></head>'
             '<body id="top"><a class="skip" href="#main">Skip to content</a>'
             f'<header class="mast wrap"><a class="brand" href="{self.url("")}" aria-label="Home">{esc(cfg.get("initials", "CX"))}<i>.</i></a>'

@@ -1,0 +1,6 @@
+/* SVG handles accent glyph sizes and italic alignment; no per-accent offsets. */
+span.math.math-pending{visibility:hidden}
+span.math.display mjx-container[jax="SVG"][display="true"]{max-width:100%;overflow-x:auto}
+.math-render-status{font:14px/1.7 var(--sans);color:var(--muted);margin:18px 0}
+.math-render-status button{margin-left:12px;color:var(--blue);text-decoration:underline;cursor:pointer}
+@media print{span.math.math-pending{visibility:visible}}

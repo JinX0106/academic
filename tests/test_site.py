@@ -348,7 +348,7 @@ class SiteTests(unittest.TestCase):
         self.assertTrue(list((self.root / "output/figures").glob("*.svg")))
         for key in cases:
             page = (self.root / f"output/entries/{key}/index.html").read_text()
-            self.assertIn("<math", page)
+            self.assertIn('class="math display"', page)
             self.assertIn('class="texfigure"', page)
 
     def test_invalid_tikz_document_wrappers_report_the_article(self):
