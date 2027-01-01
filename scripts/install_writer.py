@@ -10,11 +10,13 @@ import stat
 import tempfile
 
 
-TEMPLATES = ["Note.md", "Idea.md", "Essay.md", "Resource.md", "Supplement.md"]
+TEMPLATES = ["Note.md", "Idea.md", "Essay.md", "Resource.md", "Supplement.md",
+             "LearningLog.md", "ReadingNote.md", "BookReview.md", "PaperReview.md", "LearningPlan.md"]
 SITE_FILES = ["README.md", "scripts/core.py", "scripts/publish.py", "scripts/generate_templates.py",
               "scripts/install_writer.py", "tests/test_site.py", "tests/test_writer_install.py",
               "writer-kit/.tools/core.py", "writer-kit/.tools/publish.py", "writer-kit/START_HERE.md",
               "docs/ACADEMIC_SITE_MANUAL.md", "docs/OPERATIONS.md", "docs/UPGRADE.md", "docs/VALIDATION.md",
+              "docs/NOTEBOOK.md",
               *["writer-kit/templates/" + name for name in TEMPLATES]]
 
 
@@ -39,6 +41,7 @@ def install_updates(source, vault, site=None, check=False):
     mappings = [("writer-kit/.tools/" + name, ".tools/" + name) for name in ("core.py", "publish.py")]
     mappings += [("writer-kit/templates/" + name, "templates/" + name) for name in TEMPLATES]
     mappings += [("docs/ACADEMIC_SITE_MANUAL.md", "reference/ACADEMIC_SITE_MANUAL.md")]
+    mappings += [("docs/NOTEBOOK.md", "reference/NOTEBOOK.md")]
     roots = [(vault, mappings, "vault")]
     if site is not None:
         site = Path(site).resolve()

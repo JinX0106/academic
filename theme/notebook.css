@@ -1,0 +1,50 @@
+/* Learning and reading share one archive and keep the existing theme palette. */
+.learning-plan{margin:30px 0 26px;padding:22px 0;border-block:1px solid var(--line)}
+.plan-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px 22px}
+.plan-heading h2{font:400 27px/1.3 var(--serif);margin:0}
+.plan-count,.plan-meta{font:13px/1.6 var(--sans);color:var(--muted);margin:8px 0 0}
+.learning-plan .plan-prose{font-size:16px;line-height:1.65;margin-top:18px}
+.plan-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 34px}
+.plan-group{min-width:0}
+.learning-plan .plan-group h3{font:400 20px/1.4 var(--serif);margin:0 0 10px}
+.learning-plan .plan-group ul{margin:0;padding-left:24px}
+.learning-plan .plan-group li{margin:6px 0;overflow-wrap:anywhere}
+.plan-task-status{float:left;margin-left:-24px;margin-top:.27em;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid var(--muted);border-radius:3px;font:12px/1 var(--sans);color:var(--muted);user-select:none}
+.plan-task-status.is-complete{background:var(--rust);border-color:var(--rust);color:white}
+.learning-plan li:has(> .plan-task-status),.learning-plan li:has(> p>.plan-task-status){list-style:none}
+.date-filters{display:flex;flex:1 1 270px;gap:12px;min-width:0;border:1px solid var(--line);padding:8px 12px 11px}
+.date-filters legend{font:12px/1.4 var(--sans);color:var(--muted);padding:0 5px}
+.study-directory{margin:25px 0}
+.study-directory h2{font-size:25px;margin:0 0 12px}
+.study-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.study-cards>a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding:13px 0;color:var(--blue);font-size:17px}
+.study-cards small{font-size:12px;color:var(--muted);white-space:nowrap}
+.study-entry-link{font:14px/1.6 var(--sans);margin:12px 0;color:var(--muted)}
+.study-entry-link a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.study-back{margin-top:30px}
+.study-back+.archive{padding-top:15px}
+.study-author{font-size:15px;color:var(--muted);margin:10px 0}
+.study-chapters{display:flex;flex-wrap:wrap;gap:5px 20px;margin:18px 0}
+.study-chapters a{font-size:14px;padding:5px 0;color:var(--blue)}
+.record-group[id^="study-chapter-"]{scroll-margin-top:24px}
+.notebook-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin:30px 0}
+.notebook-overview>section{min-width:0;border-block:1px solid var(--line);padding:18px 0}
+.notebook-overview h2{font:400 25px/1.3 var(--serif);margin:0 0 16px}
+.notebook-current-list{list-style:none;padding:0;margin:0}
+.notebook-current-list li+li{border-top:1px solid var(--hair);margin-top:14px;padding-top:14px}
+.notebook-current-list h3{font:400 18px/1.45 var(--serif);margin:0;overflow-wrap:anywhere}
+.notebook-current-list h3 a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.notebook-meta,.notebook-detail,.notebook-empty{font:14px/1.6 var(--sans);color:var(--muted);margin:7px 0 0}
+.notebook-kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 34px}
+.notebook-kinds>a{display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);padding:13px 15px;font-size:16px;min-width:0}
+.notebook-kinds>a:hover{border-color:var(--rust);color:var(--rust)}
+.notebook-kinds small{font-size:12px;color:var(--muted)}
+.notebook-entries-heading{font-size:26px;scroll-margin-top:24px;margin:28px 0 0}
+@media(max-width:710px){
+  .plan-groups{grid-template-columns:1fr;gap:20px}
+  .study-cards{grid-template-columns:1fr}
+  .notebook-overview{grid-template-columns:1fr;gap:18px;margin:24px 0}
+  .notebook-kinds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .notebook-kinds>a{padding:12px;font-size:15px}
+}
+@media print{.notebook-kinds{display:none}.notebook-overview{display:block}}

@@ -14,12 +14,16 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import calendar
 from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 from article_toc import add_article_toc
+from notebook import notebook_page
+from studies import render_studies, study_links
+from filter_ui import filter_markup, topic_group_order
 from core import (Catalog, Item, SiteError, boolean, date_text, excluded, external_url,
                   package_files, require, safe_relative, split_frontmatter, within)
 
@@ -556,7 +560,7 @@ class Builder:
         self.generated_pages[route] = markup
 
     def record(self, item):
-        data = dict(id=item.id, type=item.type, tags=item.tags, sections=item.sections,
+        data = dict(id=item.id, type=item.type, tags=item.tags, sections=item.sections, date=item.date,
                     series=[str(item.meta[k]) for k in ("series", "course", "event") if item.meta.get(k)],
                     lang=item.meta.get("lang", self.c.config.get("lang", "en")),
                     materials=list(dict.fromkeys(f["role"] for f in item.files)),
@@ -564,11 +568,12 @@ class Builder:
                     files=[{"role": f["role"], "format": f["format"]} for f in item.files],
                     search=" ".join([item.title, str(item.meta.get("summary", "")),
                         str(item.meta.get("abstract", "")), *[self.c.tags[t]["label"] for t in item.tags],
-                        *[str(item.meta.get(k, "")) for k in ("series", "course", "event", "authors", "venue", "journal")]]))
+                        *[str(item.meta.get(k, "")) for k in ("series", "chapter", "course", "event", "authors", "venue", "journal")]]))
         example = '<span class="sample">Demonstration · not an actual work</span>' if item.meta.get("example") else ""
         updated = f' · Updated {esc(item.meta["updated"])}' if item.meta.get("updated") else ""
         series_text = " · ".join(str(item.meta[k]) for k in ("series", "course", "event", "status") if item.meta.get(k))
         series_html = f'<p class="series-label">{esc(series_text)}</p>' if series_text else ""
+        series_html = study_links(self, item) or series_html
         if item.work:
             authors = item.meta.get("authors", [])
             authors = ", ".join(authors) if isinstance(authors, list) else str(authors)
@@ -606,38 +611,47 @@ class Builder:
                 f'<div class="record-meta">{date_html}{esc(self.c.types.get(item.type, item.type))}'
                 f'{updated}{example}</div><div class="entry">{content}</div></article>')
 
-    def filters(self, items, resources=False, global_scope=False):
+    def filters(self, items, resources=False, global_scope=False, series_filter=False, date_filter=False):
         def select(key, title, options):
-            options = dict(options)
-            return (f'<label>{esc(title)}<select data-filter="{key}"><option value="">All</option>'
-                    + "".join(f'<option value="{esc(k)}">{esc(v)}</option>' for k, v in options.items())
-                    + "</select></label>")
+            return dict(key=key, title=title, options=list(dict(options).items()))
         tags = {t for i in items for t in i.tags}
         kinds = {i.type for i in items}
         fields = [select("type", "Work type", [(k, v) for k, v in self.c.types.items() if k in kinds]),
                   select("tag", "Topic", [(t, self.c.tags[t]["label"]) for t in sorted(tags, key=lambda x: self.c.tags[x]["label"])])]
+        if date_filter:
+            years = sorted({item.date[:4] for item in items if item.date}, reverse=True)
+            year_options = [(year, year) for year in years]
+            if any(not item.date for item in items):
+                year_options.append(("undated", "Undated"))
+            months = sorted({item.date[5:7] for item in items if len(item.date) >= 7})
+            fields.append(dict(title="Date", fields=[select("year", "Year", year_options),
+                select("month", "Month", [(month, calendar.month_name[int(month)]) for month in months])]))
         if global_scope:
             fields.append(select("section", "Collection", [("research", "Research"),
                 *[(k, v["title"]) for k, v in self.c.collections.items()]]))
         if resources:
             roles = {f["role"] for i in items for f in i.files}
             formats = sorted({f["format"] for i in items for f in i.files})
-            series = sorted({str(i.meta[k]) for i in items for k in ("series", "course", "event") if i.meta.get(k)})
             fields += [select("material", "Material", [(k, v) for k, v in self.c.config["file_roles"].items() if k in roles]),
-                       select("format", "Format", [(f, f) for f in formats]),
-                       select("series", "Course / series", [(s, s) for s in series])]
+                       select("format", "Format", [(f, f) for f in formats])]
+        if resources or series_filter:
+            series = sorted({str(i.meta[k]) for i in items for k in ("series", "course", "event") if i.meta.get(k)})
+            fields += [select("series", "Course / series", [(s, s) for s in series])]
         langs = sorted({i.meta.get("lang", self.c.config.get("lang", "en")) for i in items})
         if len(langs) > 1:
             fields.append(select("lang", "Language", [(l, l) for l in langs]))
-        return ('<div class="tools enhanced"><label class="search-label">Search'
-                '<input type="search" data-search placeholder="Title, summary, topics, course…"></label>'
-                + "".join(fields) + '<button type="button" data-reset>Clear</button></div>'
-                '<p class="filter-status enhanced" aria-live="polite" data-status></p>')
+        self._filter_seq = getattr(self, "_filter_seq", 0) + 1
+        return filter_markup(fields, {tag: self.c.tags[tag].get("group", "Other topics") for tag in tags},
+                             self.url("tags/"), "filters-" + str(self._filter_seq))
 
-    def listing(self, items, title, description="", resources=False, global_scope=False, yearly=False):
+    def listing(self, items, title, description="", resources=False, global_scope=False, yearly=False,
+                series_filter=False, intro="", groups=None):
         header = f'<section class="archive" data-list><h1>{esc(title)}</h1><p class="listing-description">{esc(description)}</p>'
-        header += self.filters(items, resources, global_scope)
-        if yearly:
+        header += intro + self.filters(items, resources, global_scope, series_filter, yearly or groups is not None)
+        if groups is not None:
+            body = "".join(f'<section class="record-group" id="{esc(anchor)}"><h2>{esc(label)}</h2>'
+                           + "".join(self.record(item) for item in group) + '</section>' for label, anchor, group in groups)
+        elif yearly:
             groups = defaultdict(list)
             for item in items:
                 groups[item.date[:4] or "Undated"].append(item)
@@ -672,6 +686,8 @@ class Builder:
         canonical = cfg.get("site_url", "").rstrip("/") + ("/" + active.lstrip("/")) if cfg.get("site_url") else ""
         robots = '<meta name="robots" content="noindex,nofollow">' if self.c.drafts else ""
         contact = f'<a href="mailto:{esc(cfg["email"])}">Email</a>' if cfg.get("email") else ""
+        filter_version = hashlib.sha256((self.root / "theme/filter-panels.js").read_bytes()
+                                        + (self.root / "theme/filter-panels.css").read_bytes()).hexdigest()[:12]
         return (f'<!doctype html><html lang="{esc(lang or cfg.get("lang", "en"))}"><head>'
             '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{esc(title)} · {esc(cfg["name"])}</title><meta name="description" content="{esc(description or cfg.get("bio", ""))}">'
@@ -685,7 +701,10 @@ class Builder:
             f'<script src="{self.url("theme/mathjax-svg.js")}" defer></script>'
             f'<link rel="stylesheet" href="{self.url("theme/reading-layout.css")}">'
             f'<script src="{self.url("theme/reading-layout.js")}" defer></script>'
-            f'<script src="{self.url("theme/academic.js")}" defer></script></head>'
+            f'<link rel="stylesheet" href="{self.url("theme/notebook.css")}">'
+            f'<script src="{self.url("theme/academic.js")}" defer></script>'
+            f'<link rel="stylesheet" href="{self.url("theme/filter-panels.css")}?v={filter_version}">'
+            f'<script src="{self.url("theme/filter-panels.js")}?v={filter_version}" defer></script></head>'
             '<body id="top"><a class="skip" href="#main">Skip to content</a>'
             f'<header class="mast wrap"><a class="brand" href="{self.url("")}" aria-label="Home">{esc(cfg.get("initials", "CX"))}<i>.</i></a>'
             f'<nav aria-label="Main navigation">{"".join(nav)}</nav></header>{notice}'
@@ -751,8 +770,10 @@ class Builder:
         research += '<p data-empty' + (" hidden" if works else "") + '>No research entries published yet.</p></section>'
         self.write_page("research/", "Research", research)
         for name, info in self.c.collections.items():
-            self.write_page(name + "/", info["title"], self.listing(self.c.selected(name), info["title"],
-                info.get("description", ""), resources=name == "resources", yearly=name == "writings"))
+            body = notebook_page(self) if name == "notebook" else self.listing(self.c.selected(name), info["title"],
+                info.get("description", ""), resources=name == "resources", yearly=name == "writings")
+            self.write_page(name + "/", info["title"], body)
+        render_studies(self)
         for item in self.c.items.values():
             if not item.page and item.meta.get("view") == "pdf":
                 self.pdf_reader(item)
@@ -768,7 +789,7 @@ class Builder:
             body = (f'<article class="paper"><a class="backlink" href="{self.url(item.sections[0] + "/") if item.sections else self.url("")}">← Back</a>'
                     f'<h1>{esc(item.title)}</h1>{badge}<div class="byline">{esc(item.date)} · {esc(self.c.types[item.type])}'
                     + (f' · Updated {esc(item.meta["updated"])}' if item.meta.get("updated") else "") + "</div>"
-                    + self.taglinks(item) + f'<div class="prose" lang="{esc(item.meta.get("lang", cfg.get("lang", "en")))}">'
+                    + self.taglinks(item) + study_links(self, item) + f'<div class="prose" lang="{esc(item.meta.get("lang", cfg.get("lang", "en")))}">'
                     + item.body_html + "</div>" + self.filelinks(item))
             authors = item.meta.get("authors", [])
             authors = ", ".join(authors) if isinstance(authors, list) else authors
@@ -813,7 +834,7 @@ class Builder:
                 body = '<div class="topic-intro prose">' + intro + "</div>" + body
             self.write_page("tags/" + tag + "/", info["label"], body)
         directory = '<section class="archive"><h1>Tags</h1>'
-        for group, tags in grouped.items():
+        for group, tags in sorted(grouped.items(), key=lambda row: topic_group_order(row[0])):
             directory += f'<section class="tag-group"><h2>{esc(group)}</h2><div class="tag-directory">'
             for tag, info in sorted(tags, key=lambda x: x[1]["label"]):
                 directory += f'<a href="{self.url("tags/" + tag + "/")}"><span>{esc(info["label"])}</span><small>{len(self.c.selected(tag=tag))}</small></a>'

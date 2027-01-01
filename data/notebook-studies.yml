@@ -1,0 +1,7 @@
+# Register only books/courses for which you want a dedicated notes page.
+studies:
+  - id: analysis-i
+    title: "Analysis I"
+    author: "Amann"
+    series: "Analysis I"
+    summary: "Chapter notes, derivations, and open questions from my reading."

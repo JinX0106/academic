@@ -18,14 +18,21 @@ navigation:
   - {label: About Me, url: /about/}
   - {label: Research, url: /research/}
   - {label: Writings, url: /writings/}
+  - {label: Notebook, url: /notebook/}
   - {label: Resources, url: /resources/}
   - {label: Tags, url: /tags/}
   - {label: CV, file: files/cv.pdf}
 # 新栏目：增加一项，创建对应目录，并可在 navigation 增加链接。
 collections:
-  writings: {title: Writings, directory: content/writings, description: "Ideas, notes, and essays."}
+  writings: {title: Writings, directory: content/writings, description: "All writing, including learning logs, reading notes, and reviews."}
   resources: {title: Resources, directory: content/resources, description: "Materials for reading, learning, and reuse."}
 # 键是 YAML 中填写的 type，值是网页显示名；顺序也是列表顺序。
+  notebook:
+    title: Notebook
+    directory: content/notebook
+    description: Learning in progress, reading notes, and critical reflections.
+    also_in:
+    - writings
 types:
   idea: Ideas
   note: Notes
@@ -43,6 +50,10 @@ types:
   dataset: Datasets
   code: Code
   other: Other materials
+  learning-log: Learning logs
+  reading-note: Reading notes
+  book-review: Book reviews
+  paper-review: Paper reviews
 file_roles:
   slides: Slides
   transcript: Transcript

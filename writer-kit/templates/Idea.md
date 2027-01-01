@@ -68,6 +68,8 @@ exclude: []
 #     label: "数据"
 # role 还支持 lecture-notes / note / code / paper / other。
 # 外部附件将 path 换成 url: https://example.org/file.pdf；path 与 url 二选一。
+# 可选章节；配合 series 收入相应书籍/课程页。
+chapter: ''
 ---
 
 从这里开始写作。

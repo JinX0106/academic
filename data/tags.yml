@@ -2,30 +2,30 @@
 tags:
   decision-theory:
     label: Decision Theory
-    group: Decision & Information
+    group: "D — Microeconomics"
     interest: true
     description: "How do people evaluate alternatives, make choices, and respond to uncertainty?"
     aliases: [decision]
   information-economics:
     label: Information Economics
-    group: Decision & Information
+    group: "D — Microeconomics"
     interest: true
     description: "How do information, signals, and beliefs shape individual behavior and economic outcomes?"
     aliases: [information-econ]
   economics-of-crime:
     label: Economics of Crime
-    group: Crime & Institutions
+    group: "K — Law and Economics"
     interest: true
     description: "How do incentives, institutions, and enforcement affect crime and responses to it?"
   incomplete-preferences:
     label: Incomplete Preferences
-    group: Decision & Information
+    group: "D — Microeconomics"
   bayesian-updating:
     label: Bayesian Updating
-    group: Decision & Information
+    group: "D — Microeconomics"
   signalling:
     label: Signalling
-    group: Decision & Information
+    group: "D — Microeconomics"
     aliases: [signaling]
   sample-material:
     label: Demonstration

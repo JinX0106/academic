@@ -10,7 +10,7 @@ for (const container of document.querySelectorAll("[data-list]")) {
   const reset = container.querySelector("[data-reset]");
   const empty = container.querySelector("[data-empty]");
   const params = new URLSearchParams(location.search);
-  const names = ["type", "tag", "section", "material", "format", "series", "lang"];
+  const names = ["type", "tag", "section", "material", "format", "series", "lang", "year", "month"];
   for (const input of pickers) {
     const value = params.get(input.dataset.filter) || "";
     if ([...input.options].some(option => option.value === value)) input.value = value;
@@ -27,6 +27,8 @@ for (const container of document.querySelectorAll("[data-list]")) {
         (!state.section || data.sections.includes(state.section)) &&
         (!state.series || data.series.includes(state.series)) &&
         (!state.lang || data.lang === state.lang) &&
+        (!state.year || (data.date ? data.date.slice(0, 4) : "undated") === state.year) &&
+        (!state.month || (data.date || "").slice(5, 7) === state.month) &&
         (!(state.material || state.format) || data.files.some(file =>
           (!state.material || file.role === state.material) &&
           (!state.format || file.format === state.format)));

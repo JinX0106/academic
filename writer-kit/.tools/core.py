@@ -38,23 +38,33 @@ DEFAULT_EXCLUDES = [".*", "**/.*", "__pycache__", "**/__pycache__/**",
                     "private", "private/**", "**/private/**", "*.pyc", "**/*.pyc"]
 COMMON = {"id", "title", "summary", "type", "sections", "tags", "date", "updated",
           "draft", "example", "lang", "translation_key", "files", "download_bundle",
-          "series", "course", "event", "authors", "source", "license", "exclude",
+          "series", "chapter", "course", "event", "authors", "source", "license", "exclude",
           "aliases", "bibliography", "pdf", "view", "backlinks", "files_expanded"}
 WORK = COMMON | {"abstract", "author_note", "author_notes", "journal", "venue",
                  "doi", "volume", "issue", "pages", "year", "pdf", "url", "status",
                  "thesis_level"}
 PAGE = COMMON | {"slug", "menu", "order", "layout", "source_collection"}
+NOTEBOOK_TYPES = {"learning-log": "Learning logs", "reading-note": "Reading notes",
+                  "book-review": "Book reviews", "paper-review": "Paper reviews"}
+NOTEBOOK_BODIES = {
+    "learning-log": "## Current focus\n\n## Progress\n\n## Difficulties and open questions\n\n## Next steps\n",
+    "reading-note": "## Source and reading scope\n\n## Questions before reading\n\n## Key ideas and derivations\n\n## Open questions\n\n## Next steps\n",
+    "book-review": "## Bibliographic details\n\n## Central argument\n\n## What changed my understanding\n\n## Assessment and reservations\n\n## Further reading\n",
+    "paper-review": "## Paper and research question\n\n## Mechanism and approach\n\n## Key argument or proof\n\n## Assessment and open questions\n\n## Connections to my research\n",
+}
 
 
-def new_metadata(title, key="", kind="note", section="writings", date="", bundle=False):
+def new_metadata(title, key="", kind="note", section=None, date="", bundle=False):
     """Complete, safe-to-edit metadata for a Markdown entry (not a registry row)."""
+    section = section or ("notebook" if kind in NOTEBOOK_TYPES else "writings")
     return {
         "id": key, "title": title, "summary": "", "type": kind,
-        "sections": [section], "tags": [], "date": date, "updated": "",
-        "lang": "zh", "translation_key": "", "draft": True, "example": False,
+        "sections": [section, "writings"] if section == "notebook" else [section],
+        "tags": [], "date": date, "updated": "",
+        "lang": "en" if section == "notebook" else "zh", "translation_key": "", "draft": True, "example": False,
         "view": "article", "backlinks": "page", "files_expanded": False,
         "download_bundle": bool(bundle), "pdf": "", "files": [],
-        "series": "", "course": "", "event": "", "authors": [],
+        "series": "", "chapter": "", "course": "", "event": "", "authors": [],
         "source": "", "license": "", "aliases": [], "bibliography": [], "exclude": [],
     }
 
@@ -218,6 +228,17 @@ class Catalog:
                     f"collection {name}: reserved route")
             directory = safe_relative(info["directory"], "collection.directory")
             require(directory.parts[0] == "content", "collection.directory must be under content/")
+        # Feed another archive without duplicating source files or URLs.
+        self.section_routes = {}
+        def expand_section(name, trail=()):
+            require(name not in trail, "site.yml: circular collection also_in: " + " -> ".join((*trail, name)))
+            require(name in self.collections, f"site.yml: unknown also_in collection {name!r}")
+            result = [name]
+            for target in string_list(self.collections[name].get("also_in", []), f"collections.{name}.also_in"):
+                result += expand_section(target, (*trail, name))
+            return list(dict.fromkeys(result))
+        for name in self.collections:
+            self.section_routes[name] = expand_section(name)
         self.tags, self.aliases = {}, {}
         registry = read_yaml(self.root / "data/tags.yml").get("tags", {})
         for key, spec in registry.items():
@@ -322,7 +343,13 @@ class Catalog:
         for section in sections:
             require(section == "research" and work or section in self.collections,
                     f"{label}: unknown section {section!r}; add a collection to site.yml")
+        sections = list(dict.fromkeys(target for section in sections
+                        for target in self.section_routes.get(section, [section])))
         tags = [self.canonical_tag(t) for t in string_list(meta.get("tags", []), label + ": tags")]
+        chapter = meta.get("chapter", "")
+        require(chapter is None or isinstance(chapter, (str, int)) and not isinstance(chapter, bool),
+                f"{label}: chapter must be text or a chapter number")
+        meta["chapter"] = "" if chapter is None else str(chapter)
         for keyname in ["summary", "lang", "translation_key", "license", "series", "course", "event", "source"]:
             require(keyname not in meta or isinstance(meta[keyname], str), f"{label}: {keyname} must be text")
         for keyname in ["exclude", "aliases"]:

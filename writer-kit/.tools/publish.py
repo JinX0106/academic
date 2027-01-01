@@ -18,7 +18,7 @@ import time
 import uuid
 from pathlib import Path
 
-from core import (Catalog, SiteError, boolean, digest, external_url, identifier, load_yaml, new_metadata,
+from core import (Catalog, NOTEBOOK_BODIES, NOTEBOOK_TYPES, SiteError, boolean, digest, external_url, identifier, load_yaml, new_metadata,
                   package_files, read_yaml, require, safe_relative, split_frontmatter,
                   string_list, within, write_markdown)
 
@@ -102,9 +102,9 @@ class Publisher:
         primary_id = None
         if target:
             remote = safe_relative(target, "--target")
-            allowed = (remote.as_posix() == "site.yml" or remote.as_posix() in ("data/works.yml", "data/tags.yml", "data/resources.yml")
+            allowed = (remote.as_posix() == "site.yml" or remote.as_posix() in ("data/works.yml", "data/tags.yml", "data/resources.yml", "data/notebook.yml", "data/notebook-plan.md", "data/notebook-studies.yml")
                        or remote.parts[:2] == ("content", "pages") or remote.parts[0] == "files")
-            require(allowed, "--target supports site.yml, data/works.yml, data/tags.yml, data/resources.yml, content/pages/ and files/")
+            require(allowed, "--target supports site.yml, data/works.yml, data/tags.yml, data/resources.yml, data/notebook.yml, data/notebook-plan.md, data/notebook-studies.yml, content/pages/ and files/")
             if source.is_dir():
                 require(remote.parts[0] == "files", "Folder --target uploads are only supported under files/")
                 selected = [(p, remote / rel) for rel, p in package_files(source)]
@@ -268,7 +268,7 @@ class Publisher:
         with self.snapshot() as repo:
             if remote_path:
                 rel = safe_relative(remote_path)
-                allowed = (rel.as_posix() == "site.yml" or rel.as_posix() in ("data/works.yml", "data/tags.yml", "data/resources.yml")
+                allowed = (rel.as_posix() == "site.yml" or rel.as_posix() in ("data/works.yml", "data/tags.yml", "data/resources.yml", "data/notebook.yml", "data/notebook-plan.md", "data/notebook-studies.yml")
                            or rel.parts[:2] == ("content", "pages") or rel.parts[0] == "files")
                 require(allowed, "fetch --path only supports public configuration, pages, and files")
                 source = repo / rel
@@ -349,15 +349,16 @@ class Publisher:
         self.save_state()
         print("Removed local copy only. GitHub content is unchanged.")
 
-    def new(self, title, kind="note", section="writings", bundle=False):
+    def new(self, title, kind="note", section=None, bundle=False):
         identifier(kind, "type")
+        section = section or ("notebook" if kind in NOTEBOOK_TYPES else "writings")
         identifier(section, "section")
         stem = re.sub(r"[^a-z0-9_-]+", "-", title.lower()).strip("-")[:45]
         key = (stem or kind) + "-" + uuid.uuid4().hex[:8]
         source = self.workspace / "drafts" / key / "index.md" if bundle else self.workspace / "drafts" / (key + ".md")
         source.parent.mkdir(parents=True, exist_ok=True)
         meta = new_metadata(title, key, kind, section, dt.date.today().isoformat(), bundle)
-        write_markdown(source, meta, "从这里开始写作。\n")
+        write_markdown(source, meta, NOTEBOOK_BODIES.get(kind, "从这里开始写作。\n"))
         print(source)
 
 
@@ -368,7 +369,7 @@ def main():
     new = sub.add_parser("new")
     new.add_argument("title")
     new.add_argument("--type", default="note")
-    new.add_argument("--section", default="writings")
+    new.add_argument("--section", help="Default: notebook for learning/review types, otherwise writings")
     new.add_argument("--bundle", action="store_true")
     for name in ("plan", "publish"):
         p = sub.add_parser(name)
