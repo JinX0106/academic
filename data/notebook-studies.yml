@@ -5,3 +5,7 @@ studies:
     author: "Amann"
     series: "Analysis I"
     summary: "Chapter notes, derivations, and open questions from my reading."
+  - id: advanced-microeconomic-theory
+    title: "Advanced Microeconomic Theory"
+    series: "Advanced Microeconomic Theory"
+    summary: "Reading notes, proofs, and questions, organised by chapter."
