@@ -25,7 +25,9 @@
 .article-toc nav a[aria-current]{font-weight:600}
 .article-toc nav a[aria-current]:after{content:none}
 .article-toc nav a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.article-layout .prose :is(h2,h3){scroll-margin-top:96px}
+.article-layout .prose :is(h1,h2,h3){scroll-margin-top:96px}
+/* A Markdown # section belongs to the prose; the page title stays larger. */
+.paper .prose h1{font-size:1.65em;line-height:1.25;margin:1.35em 0 .5em}
 
 @media screen and (min-width:1200px){
   /* JS moves the static outline alongside the article. Without JS it remains

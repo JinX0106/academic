@@ -104,15 +104,17 @@ def listed(node, prose):
 
 
 def outline(headings):
-    roots, previous_h2 = [], None
+    roots, parents = [], []
     for heading in headings:
         entry = [heading, []]
-        if heading.tag == "h3" and previous_h2 is not None:
-            previous_h2[1].append(entry)
+        level = int(heading.tag[1])
+        while parents and int(parents[-1][0].tag[1]) >= level:
+            parents.pop()
+        if parents:
+            parents[-1][1].append(entry)
         else:
             roots.append(entry)
-        if heading.tag == "h2":
-            previous_h2 = entry
+        parents.append(entry)
 
     def render(entries):
         parts = []
@@ -127,7 +129,7 @@ def outline(headings):
 
 
 def add_article_toc(body, lang="en"):
-    """Add an outline only to a reading page with at least two H2/H3 sections."""
+    """Outline H1/H2/H3 inside the prose, excluding the page's metadata title."""
     parser = OutlineHTML(body)
     elements = list(parser.root.descendants())
     if any("data-article-toc" in node.attrs for node in elements):
@@ -142,7 +144,7 @@ def add_article_toc(body, lang="en"):
         headings, seen = [], set()
         for node in prose.descendants():
             anchor = node.attrs.get("id")
-            if (node.tag in {"h2", "h3"} and anchor and anchor not in seen
+            if (node.tag in {"h1", "h2", "h3"} and anchor and anchor not in seen
                     and listed(node, prose)
                     and "".join(label_html(child) for child in node.children).strip()):
                 headings.append(node)

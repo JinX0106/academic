@@ -32,6 +32,23 @@ def article(body):
 
 
 class ArticleTOCTests(unittest.TestCase):
+    def test_body_h1_starts_the_outline_and_does_not_include_the_page_title(self):
+        body=article('<h1 id="part-one">Part one</h1><h2 id="section">Section</h2>'
+                     '<h3 id="detail">Detail</h3><h1 id="part-two">Part two</h1>'
+                     '<h3 id="skipped">Skipped level</h3><h2 id="last">Last section</h2>')
+        result=add_article_toc(body)
+        toc=result.split('<nav aria-label="On this page">',1)[1].split('</nav>',1)[0]
+        self.assertEqual(OutlineLinks(toc).links,['#part-one','#section','#detail','#part-two','#skipped','#last'])
+        self.assertIn('<a href="#part-one">Part one</a><ol><li><a href="#section">Section</a><ol>',toc)
+        self.assertIn('<a href="#part-two">Part two</a><ol><li><a href="#skipped">Skipped level</a>',toc)
+        self.assertNotIn('Title',toc)
+        self.assertEqual(OutlineLinks(result).ids,OutlineLinks(body).ids)
+
+    def test_two_body_h1_sections_get_an_outline_without_any_h2(self):
+        result=add_article_toc(article('<h1 id="a">A</h1><h1 id="b">B</h1>'))
+        self.assertIn('data-article-toc',result)
+        self.assertEqual(OutlineLinks(result).links,['#a','#b'])
+
     def test_hierarchy_unicode_and_existing_anchors_are_preserved(self):
         body = article('<h2 id="定义">定义</h2><p>Original text.</p>'
                        '<h3 id="case">A <em>case</em></h3><h2 id="proof">Proof</h2>')
@@ -92,8 +109,8 @@ class ArticleTOCTests(unittest.TestCase):
                     self.assertIn('class="article-layout"', page)
                     self.assertIn('data-article-toc', page)
                     self.assertLess(page.index('data-article-toc'), page.index('<div class="prose"'))
-                    self.assertIn('src="/academic/theme/article-toc.js"', page)
-                    self.assertIn('href="/academic/theme/article-toc.css"', page)
+                    self.assertRegex(page,r'src="/academic/theme/article-toc\.js\?v=[a-f0-9]{12}"')
+                    self.assertRegex(page,r'href="/academic/theme/article-toc\.css\?v=[a-f0-9]{12}"')
                     ids = OutlineLinks(page).ids
                     self.assertEqual(len(ids), len(set(ids)))
             about = (out / "about/index.html").read_text()

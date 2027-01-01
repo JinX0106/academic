@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 from article_toc import add_article_toc
+from callouts import callout
 from notebook import notebook_page
 from studies import render_studies, study_links
 from filter_ui import filter_markup, topic_group_order
@@ -99,7 +100,7 @@ class Builder:
         # Native Obsidian block-id links are supported as anchors.
         text = re.sub(r"(?m)(?:[ \t]+|^)\^([A-Za-z0-9-]+)[ \t]*$", r" []{#\1}", text)
         return json.loads(invoke(["pandoc", "-f",
-            "markdown+tex_math_dollars+tex_math_single_backslash+wikilinks_title_after_pipe",
+            "markdown+tex_math_dollars+tex_math_single_backslash+wikilinks_title_after_pipe-blank_before_header+lists_without_preceding_blankline",
             "-t", "json"], text))
 
     def index_targets(self, item, node):
@@ -341,6 +342,10 @@ class Builder:
         if not isinstance(node, dict):
             return node
         t, c = node.get("t"), node.get("c")
+        if t == "BlockQuote":
+            replacement = callout(node)
+            if replacement is not None:
+                return self.transform(replacement, owner, origin, stack)
         image = None
         if t in ("Para", "Plain") and len(c) == 1 and c[0].get("t") == "Image":
             image = c[0]
@@ -688,6 +693,10 @@ class Builder:
         contact = f'<a href="mailto:{esc(cfg["email"])}">Email</a>' if cfg.get("email") else ""
         filter_version = hashlib.sha256((self.root / "theme/filter-panels.js").read_bytes()
                                         + (self.root / "theme/filter-panels.css").read_bytes()).hexdigest()[:12]
+        toc_version = hashlib.sha256((self.root / "theme/article-toc.js").read_bytes()
+                                     + (self.root / "theme/article-toc.css").read_bytes()).hexdigest()[:12]
+        callout_version = hashlib.sha256((self.root / "theme/callouts.js").read_bytes()
+                                         + (self.root / "theme/callouts.css").read_bytes()).hexdigest()[:12]
         return (f'<!doctype html><html lang="{esc(lang or cfg.get("lang", "en"))}"><head>'
             '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{esc(title)} · {esc(cfg["name"])}</title><meta name="description" content="{esc(description or cfg.get("bio", ""))}">'
@@ -695,12 +704,14 @@ class Builder:
             f'<link rel="icon" href="{self.url("theme/mark.svg")}">'
             f'<link rel="stylesheet" href="{self.url("theme/style.css")}">'
             f'<link rel="stylesheet" href="{self.url("theme/academic.css")}">'
-            f'<link rel="stylesheet" href="{self.url("theme/article-toc.css")}">'
-            f'<script src="{self.url("theme/article-toc.js")}" defer></script>'
+            f'<link rel="stylesheet" href="{self.url("theme/article-toc.css")}?v={toc_version}">'
+            f'<script src="{self.url("theme/article-toc.js")}?v={toc_version}" defer></script>'
             f'<link rel="stylesheet" href="{self.url("theme/mathjax-svg.css")}">'
             f'<script src="{self.url("theme/mathjax-svg.js")}" defer></script>'
             f'<link rel="stylesheet" href="{self.url("theme/reading-layout.css")}">'
             f'<script src="{self.url("theme/reading-layout.js")}" defer></script>'
+            f'<link rel="stylesheet" href="{self.url("theme/callouts.css")}?v={callout_version}">'
+            f'<script src="{self.url("theme/callouts.js")}?v={callout_version}" defer></script>'
             f'<link rel="stylesheet" href="{self.url("theme/notebook.css")}">'
             f'<script src="{self.url("theme/academic.js")}" defer></script>'
             f'<link rel="stylesheet" href="{self.url("theme/filter-panels.css")}?v={filter_version}">'

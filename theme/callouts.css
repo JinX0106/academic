@@ -1,0 +1,53 @@
+/* Obsidian callouts, using quiet colors and the existing reading typography. */
+.prose .callout{
+  --callout-accent:#38617b;
+  --callout-background:#f0f3f3;
+  min-width:0;
+  margin:1.1em 0;
+  border:1px solid var(--line);
+  border-left:3px solid var(--callout-accent);
+  border-radius:3px;
+  background:var(--callout-background);
+  color:inherit;
+}
+.prose .callout.callout-tip,.prose .callout.callout-success{
+  --callout-accent:#3e6856;--callout-background:#f0f4f0;
+}
+.prose .callout.callout-question,.prose .callout.callout-warning{
+  --callout-accent:#83632e;--callout-background:#f7f3e9;
+}
+.prose .callout.callout-failure,.prose .callout.callout-danger,.prose .callout.callout-bug{
+  --callout-accent:#994d3c;--callout-background:#f8efeb;
+}
+.prose .callout.callout-example{--callout-accent:#6a5c80;--callout-background:#f3f0f6}
+.prose .callout.callout-quote{--callout-accent:#626d73;--callout-background:#f2f2ef}
+.prose .callout>.callout-disclosure{margin:0;padding:0;border:0}
+.prose .callout-title{
+  display:flex;align-items:baseline;gap:9px;
+  width:auto;margin:0;padding:11px 16px;
+  font:600 .86em/1.5 var(--sans);
+  color:var(--callout-accent);
+  list-style:none;
+}
+.callout-title::-webkit-details-marker{display:none}
+.callout-title .callout-icon{flex:0 0 1em;text-align:center;user-select:none}
+.callout-label{min-width:0;overflow-wrap:anywhere}
+.callout-disclosure>.callout-title{cursor:pointer}
+.callout-disclosure>.callout-title::after{
+  content:"›";margin-left:auto;flex:0 0 auto;
+  font-size:1.25em;line-height:1;align-self:center;
+}
+.callout-disclosure[open]>.callout-title::after{transform:rotate(90deg)}
+.callout-disclosure>.callout-title:hover{text-decoration:none;background:rgba(22,47,71,.035)}
+.callout-title:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.callout-content{min-width:0;padding:0 16px 14px}
+.callout-content>:first-child{margin-top:0}
+.callout-content>:last-child{margin-bottom:0}
+.callout-content .callout{margin-block:.65em}
+@media(max-width:710px){
+  .prose .callout-title{padding:10px 12px}
+  .callout-content{padding:0 12px 12px}
+}
+@media print{
+  .prose .callout{background:transparent;break-inside:auto}
+}
