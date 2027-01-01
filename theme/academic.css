@@ -82,3 +82,18 @@ summary:hover{text-decoration:underline}
   .pdf-frame{height:66vh;min-height:360px}
   .about-page .about-portrait{float:none;width:190px;margin:0 auto 28px}
 }
+
+/* BEGIN academic-math-font-fix v1 */
+@font-face{
+  font-family:"Academic Math";
+  src:url("fonts/latinmodern-math.otf") format("opentype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+math{font-family:"Academic Math","STIX Two Math","Cambria Math",math;letter-spacing:normal}
+:root{--math-overbar-gap:.12em}
+/* A transparent border reserves ink extent as well as layout height in MathML.
+   Padding alone need not move an accent away from the base's visible ink. */
+math .math-overbar-base{border-top:var(--math-overbar-gap) solid transparent}
+/* END academic-math-font-fix v1 */
