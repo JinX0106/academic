@@ -19,8 +19,6 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
-from math_overbars import readable_math_overbars
-
 from core import (Catalog, Item, SiteError, boolean, date_text, excluded, external_url,
                   package_files, require, safe_relative, split_frontmatter, within)
 
@@ -373,7 +371,7 @@ class Builder:
             doc.setdefault("meta", {})["bibliography"] = {"t": "MetaList", "c": [
                 {"t": "MetaString", "c": str(self.source_file(p, owner, origin))} for p in values]}
             args.append("--citeproc")
-        return readable_math_overbars(invoke(args, json.dumps(doc, ensure_ascii=False), cwd=self.root))
+        return invoke(args, json.dumps(doc, ensure_ascii=False), cwd=self.root)
 
     def fragment(self, text, owner):
         return self.render_doc(self.parse(str(text)), owner, owner.source)
